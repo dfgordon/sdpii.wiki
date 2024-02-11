@@ -10,7 +10,7 @@ This is an Apple II double high resolution (DHR) graphics package.  Components i
 
 ## Build
 
-Building requires PowerShell 7.4, Merlin32, and a2kit.  From PowerShell get to the project directory and run `build.ps1`.  You should now have a bootable WOZ in the `build` directory containing everything needed.  By default every level of bounds checking is enabled (see below).
+Building requires PowerShell 7.4, Merlin32, and a2kit.  From PowerShell get to the project directory and run `build.ps1`.  You should now have a bootable WOZ in the `build` directory containing everything needed.  By default every level of [bounds checking](Optimizing) is enabled.
 
 ## Quick Start
 
