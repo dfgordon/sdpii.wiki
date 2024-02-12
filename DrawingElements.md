@@ -25,3 +25,20 @@ One of the sides must always be horizontal.  As an example,
 produces an isoceles triangle.  Juxtaposing triangles allows other shapes to be formed, e.g., a vertically oriented trapezoid:
 
 ![vertical](vert.png)
+
+## Brushes
+
+There are 8 brushes of roughly circular shape.  The bounding rectangles are as follows:
+
+Brush | Horizontal | Vertical
+------|------------|---------
+0 | 1 | 1
+1 | 4 | 3
+2 | 8 | 4
+3 | 12 | 5
+4 | 18 | 8
+5 | 24 | 10
+6 | 36 | 15
+7 | 48 | 20
+
+The brushes are defined by a table stored within `DHRLIB`.  Brushes can be rendered somewhat more efficiently than a trapezoid, but this is offset by the greater number of strokes typically needed to achieve a given effect.
