@@ -28,13 +28,14 @@
      inkscape:document-units="mm"
      inkscape:zoom="1.0449705"
      inkscape:cx="396.66192"
-     inkscape:cy="560.78138"
+     inkscape:cy="559.82442"
      inkscape:window-width="1617"
      inkscape:window-height="1280"
      inkscape:window-x="850"
      inkscape:window-y="24"
      inkscape:window-maximized="0"
-     inkscape:current-layer="layer1" />
+     inkscape:current-layer="layer1"
+     showgrid="false" />
   <defs
      id="defs1" />
   <g
@@ -86,9 +87,9 @@
        id="text6"><tspan
          sodipodi:role="line"
          id="tspan6"
-         style="stroke-width:0.264583;stroke:#ce4343;stroke-opacity:1"
+         style="stroke:#ce4343;stroke-width:0.264583;stroke-opacity:1"
          x="8.8618898"
-         y="66.59079">x3,y1</tspan></text>
+         y="66.59079">x2,y1</tspan></text>
     <text
        xml:space="preserve"
        style="font-size:3.175px;fill:none;stroke:#ce4343;stroke-width:0.264583;stroke-opacity:1"
@@ -97,9 +98,9 @@
        id="text7"><tspan
          sodipodi:role="line"
          id="tspan7"
-         style="stroke-width:0.264583;stroke:#ce4343;stroke-opacity:1"
+         style="stroke:#ce4343;stroke-width:0.264583;stroke-opacity:1"
          x="46.335037"
-         y="66.59079">x4,y1</tspan></text>
+         y="66.59079">x3,y1</tspan></text>
     <text
        xml:space="preserve"
        style="font-size:3.175px;fill:none;stroke:#ce4343;stroke-width:0.264583;stroke-opacity:1"
@@ -132,7 +133,7 @@
          id="tspan10"
          style="stroke:#ce4343;stroke-width:0.264583;stroke-opacity:1"
          x="10.887464"
-         y="129.89003">x3=x4,y1</tspan></text>
+         y="129.89003">x2=x3,y1</tspan></text>
     <path
        style="fill:none;stroke:#ce4343;stroke-width:0.529167;stroke-dasharray:none;stroke-opacity:1"
        d="m 76.208565,96.509837 -9.1204,28.122323 h 30.908 z"
@@ -159,7 +160,7 @@
          id="tspan14"
          style="stroke:#ce4343;stroke-width:0.264583;stroke-opacity:1"
          x="64.818413"
-         y="129.89003">x3,y1</tspan></text>
+         y="129.89003">x2,y1</tspan></text>
     <text
        xml:space="preserve"
        style="font-size:3.175px;fill:none;stroke:#ce4343;stroke-width:0.264583;stroke-opacity:1"
@@ -170,7 +171,7 @@
          id="tspan15"
          style="stroke:#ce4343;stroke-width:0.264583;stroke-opacity:1"
          x="96.468025"
-         y="129.89003">x4,y1</tspan></text>
+         y="129.89003">x3,y1</tspan></text>
     <path
        style="fill:none;stroke:#ce4343;stroke-width:0.529167;stroke-dasharray:none;stroke-opacity:1"
        d="m 11.868002,193.08162 -0.01696,-28.16887 h 34.79852 z"
