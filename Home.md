@@ -2,7 +2,7 @@
 
 This is an Apple II double high resolution (DHR) graphics package.  Components include
 
-* `dhrlib.S` - assembly language subroutines with Applesoft ampersand interface
+* `DHRLIB` - DHR library with Applesoft ampersand interface
 * `tile.bas` - program to build tile sets, e.g., for fonts or scrolling maps
 * `paint.bas` - program to create and encode artwork
 * `repaint.bas` - program to modify artwork
@@ -23,4 +23,4 @@ To try the ampersand library in immediate mode, just boot the floppy. You should
 &stroke #7 at 500,100
 &print "Hello World!" at 1,1
 ```
-The (232) pointer is shared by `&PRINT`, `&TILE`, and `&DRAW`, so be sure to reset it as needed.
+The (232) pointer is shared by `&PRINT` and `&TILE`, so be sure to reset it as needed.

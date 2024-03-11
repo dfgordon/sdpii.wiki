@@ -2,7 +2,7 @@
 
 ## Trapezoids
 
-The most efficient way to build up a picture is often to use trapezoids (British trapezium).  The coordinates given in the ampersand command
+Due to the way the Apple II screen buffer works, a horizontally oriented trapezoid can be rendered efficiently.  For this reason, trapezoids are central in DHRLIB.  The coordinates given in the ampersand command
 
 ```bas
 &trap at x0,x1,y0 to x2,x3,y1
@@ -12,19 +12,15 @@ are defined as in the following figure:
 
 ![trapezoids](trap.png)
 
-Degenerate trapezoids (two or more vertices overlapping) are used to form triangles:
+It is important to understand that degenerate trapezoids are allowed, i.e., vertices are allowed to overlap.  This allows formation of primitive triangles:
 
 ![triangles](triangle.png)
 
-One of the sides must always be horizontal.  As an example,
-
-```bas
-&trap at 50,50,10 to 40,60,20
-```
-
-produces an isoceles triangle.  Juxtaposing triangles allows other shapes to be formed, e.g., a vertically oriented trapezoid:
+Primitive triangles can be juxtaposed to form arbitrary triangles or other shapes:
 
 ![vertical](vert.png)
+
+Continuing the process, any shape can be tessellated.
 
 ## Brushes
 

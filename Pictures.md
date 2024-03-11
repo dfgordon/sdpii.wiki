@@ -7,6 +7,7 @@ Command | `_builder=0` | `_builder=1`
 ----|----|----
 `&DRAW` | &#x2714; | &#x2714;
 `&REC` |  | &#x2714;
+`&SCAN` |  | &#x2714;
 `&STOP` |  | &#x2714;
 `&END` |  | &#x2714;
 `&SEEKG` | &#x2714; | &#x2714;
@@ -21,16 +22,33 @@ You can record a sequence of drawing commands for later rendering as follows.
 1. Issue `&SEEKP(<addr>,0)`
 2. Issue `&REC` to start recording
 3. Issue any of the basic drawing commands
-5. Issue `&END` to write the end of drawing marker
+5. Issue `&END` to flush and write the end of drawing marker
 4. Issue `&STOP` to stop recording
-5. (WIP) Issue `&TELLP(<end>,<bit>,<count>)` to get the statistics
+5. Issue `&TELLP(<end>,<bit>,<count>)` to get the statistics
 
 Here,
 
 * `<addr>` is the address where the drawing is stored
 * `<end>` is a real variable that receives the ending address
-* `<bit>` is a real variable that receives the ending bit offset
+* `<bit>` is a real variable that receives the unused bit count
 * `<count>` receives the number of commands in the drawing, not counting the end-of-drawing marker
+
+## Saving the Picture
+
+The picture can be saved for playback later as follows:
+
+```bas
+10 REM A0=picture address
+20 REM suppose we have just finished recording
+30 &TELLP(A1,BIT,CNT)
+40 L = A1 - A0 + 2
+50 PRINT CHR$(4);"BSAVE PIC1,A";A0;",L";L
+```
+If you are interested in saving a byte, you can use the more exact length calculation:
+```bas
+40 L = INT((8*(A1-A0) + 8 - BIT + 3 + 7)/8)
+```
+Here, the bit offset and 3-bit end of picture marker are explicitly accounted for.  The "7" causes the expression to round up.
 
 ## Basic Playback
 
@@ -43,11 +61,11 @@ Here, `<addr>` is an expression with the address of the drawing, while `<x>` and
 You can also playback a subset of the drawing commands:
 
 1. Issue `&SEEKG(<addr>,<skip>)`
-2. (WIP) Issue `&DRAW <count> AT <x>,<y>`
+2. Issue `&DRAW <count> AT <x>,<y>`
 
 Here, `<skip>` is an expression with the number of commands to skip from the beginning, and `<count>` is the number of commands to draw.
 
-## Overwrite Tail (WIP)
+## Overwrite Tail
 
 The following replaces commands 100 and beyond of the drawing at $6000, with commands 50-150 of the drawing at $7000.
 
@@ -60,7 +78,7 @@ BLOAD PIC2,A$7000
 &REC: &DRAW 100 AT 0,0: &END: &STOP
 ```
 
-## Inserting (WIP)
+## Inserting
 
 The following inserts the drawing at $7000 at position 50 in the drawing at $6000.  It uses scratch space at $8000.
 
@@ -86,6 +104,21 @@ REM now copy both segments in turn
 
 &END: &STOP
 ```
+
+## Scan Mode
+
+In the above examples, drawing commands are displayed and recorded at the same time.  Scan mode suppresses drawing while still allowing recording.  Using scan mode is simple, just issue `&SCAN`.  The `&STOP` command cancels both recording and scanning.  Here is the overwrite tail example using scan mode:
+
+```bas
+BLOAD PIC1,A$6000
+BLOAD PIC2,A$7000
+
+&SEEKG(7*4096,50)
+&SEEKP(6*4096,100)
+&REC: &SCAN: &DRAW 100 AT 0,0: &END: &STOP
+```
+
+This can be much faster since nothing has to be drawn.
 
 ## Tips
 
