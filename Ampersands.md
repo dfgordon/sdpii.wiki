@@ -18,40 +18,83 @@ Set the control and status bits directly.  The bits are stored in zero page at l
 * bits 3,4 are not used
 * bit 5 is the scanning bit, if set drawing commands are not rendered, but may be recorded.
 * bit 6 is the recording bit, if set drawing commands are recorded.
-* bit 7 is the exlusive or bit, if set then drawing will flip screen bits, rather than coloring the screen.
+* bit 7 is the exlusive or (XOR) bit, if set then drawing will flip screen bits, rather than coloring the screen.
 
-## `& hcolor = aexpr[,aexpr,aexpr,aexpr]`
+## `& hcolor = c1[,c2,c3,c4]`
 
-Sets a dither pattern, either a simple color (one argument), or a 16 bit pattern (4 arguments).
-Each `aexpr` must resolve to a value from 0-15 or an error is thrown.
-The dither pattern, if 4 arguments are given, is a 2x2 matrix of colors, in order upper-left, upper,right,lower-left,lower,right.
+Sets a color (one argument), or a 16 bit dither pattern (4 arguments).
+
+* `c1` (aexpr) - color in odd rows and even nibbles, from 0-15.
+* `c2` (aexpr) - color in odd rows and odd nibbles, from 0-15.
+* `c3` (aexpr) - color in even rows and even nibbles, from 0-15.
+* `c4` (aexpr) - color in even rows and odd nibbles, from 0-15.
+
+
+row | nib0 | nib1 | ...
+---|---|---|---
+0 | c3 | c4 | ...
+1 | c1 | c2 | ...
+
+The above table shows how the colors are arranged by row and screen nibble.  If only `c1` is given, all cells have the value `c1`.
 As an example, `&hcolor = 1,2,2,1` leads to a checkerboard of blue and green, assuming an "ideal" display.
 
-## `& hplot [to] aexpr,aexpr [{to aexpr,aexpr}]`
+## `& hplot [to] x,y [{to xn,yn}]`
 
 This works exactly the same way as the Applesoft `HPLOT`.
 
-## `& stroke #aexpr at aexpr,aexpr`
+## `& stroke #n at x,y`
 
-Brush stroke with the given brush at the given point.  The brushes are built-in, and number from 0-7.  Brush 0 is a single pixel.
+Brush stroke at the given point.  See also [Drawing Elements](DrawingElements).
 
-## `& tile #aexpr at aexpr,aexpr`
+* n (aexpr) - brush number from 0-7
+* x (aexpr) - horizontal coordinate of upper left corner of brush (0-559)
+* y (aexpr) - vertical coordinate of upper left corner of brush (0-191)
 
-render tile at column,row; tiles must be loaded at (232)
+Behavior near right or bottom margin of the screen is controlled by conditional assembly (default is wrap).
 
-## `& print sexpr at aexpr,aexpr`
+## `& tile #n at x,y`
 
-print string to DHR screen at column,row; font must be loaded at (232)
+Render tile at column,row. Tiles must be loaded at (232). If XOR bit is set tile is inverted.
+
+* n (aexpr) - tile number
+* x (aexpr) - column number (1-40), columns are 14 pixels
+* y (aexpr) - row number (1-24), rows are 8 pixels
+
+## `& print s at x,y`
+
+Print string to DHR screen at column (1-40),row (1-24). Font must be loaded at (232). If XOR bit is set text is inverted.
+
+* s (sexpr) - string to print
+* x (aexpr) - column number (1-40), columns are 14 pixels
+* y (aexpr) - row number (1-24), rows are 8 pixels
+
+N.b. the string argument has to be a strict string expression, e.g.:
+
+* `& print "there are ";X;" items" at 1,1` does not work
+* `& print "there are " + str$(X) + " items" at 1,1` does work
+
+## `& clear x0,y0 [to x1,y1]`
+
+Clear a range of 14x8 pixel tiles, especially useful for clearing text.  If `x1,y1` are omitted, the row is cleared from `x0,y0` to the right margin.
+
+* x0 (aexpr) - horizontal coordinate, upper left (1-40)
+* y0 (aexpr) - vertical coordinate, upper left (1-24)
+* x1 (aexpr) - horizontal coordinate, lower right (1-40)
+* y1 (aexpr) - vertical coordinate, lower right (1-24)
 
 ## `& trap at x0,x1,y0 to x2,x3,y1`
 
-fill trapezoid defined by upper and lower segments (coords can be aexpr)
+Fill trapezoid defined by upper and lower segments with the current dither pattern, or invert if XOR bit is set.  Degeneracy is allowed, i.e., the trapezoid can yield a triangle, line, or point, depending on how many vertices overlap. See [Drawing Elements](DrawingElements).
 
 # Pictures
 
-## `& draw [aexpr] at aexpr,aexpr`
+## `& draw [n] at x,y`
 
-Draw binary encoded picture.  The seek pointer should first be set using `&seekg`.  The first argument is the number of drawing operations to execute.  If omitted they are all executed.  The next two arguments are an offset to apply to the picture.
+Draw binary encoded picture.  The seek pointer should first be set using `&seekg`.
+
+* `n` (aexpr) - number of operations to execute, if ommited continue to end of drawing
+* `x` (aexpr) - horizontal offset, wrapping works if recorded coordinates were in range 0-1023
+* `y` (aexpr) - vertical offset, graceful wrapping only works downward
 
 ## `&seekg(addr,ops)`
 
@@ -103,16 +146,23 @@ Write the end of picture marker to the encoder's bitstream, without advancing th
 
 # Utility
 
-## `& bit (aexpr,real)`
+## `& bit (n,x)`
 
-test bit aexpr, real variable is tested and receives result
+test bit
 
-## `& psh < aexpr`
+* `n` (aexpr) - bit to test from 0 to 7
+* `x` (real) - variable holding a byte value to test, which also receives the result
 
-push value of expression onto istack
+## `& psh < x`
+
+push a value onto the internal cyclic stack
+
+* `x` (aexpr) - value to push from 0-255
 
 ## `& pul > real`
 
-pull byte from istack and store in real variable
+pull byte from internal cyclic stack
+
+* `x` (real) - variable to store the value
 
 

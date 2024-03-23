@@ -125,5 +125,13 @@ This can be much faster since nothing has to be drawn.
 * The `&DRAW` command is stateful, specifically cursor, color and mode comprise a state.
    * generally the state should be set first in any drawing
    * splicing in a way that interrupts cursor state will lead to unexpected results
-* When translating a color drawing horizontally, best results are obtained by using increments of 28.
+* You can get the last drawing op-code by taking the remainder of `peek(249)/8`.
+* You can issue `&MODE` during recording, only the XOR bit is recorded.  Playback will not affect any other status bits.
+   * However, `&MODE=128` will clear the recording bit, you probably want `&MODE=192`
+   * This will also erase the information about the last drawing op-code (but not the command itself)
+* When translating a color drawing horizontally, best results are obtained by using specific increments
+   * increment of 4 preserves edges of solid colors
+   * increment of 8 preserves edges of dither patterns
+   * increment of 7 preserves byte alignment within the screen buffer
+   * use common multiples of two or more to satisfy simultaneous conditions
 * `&DRAW` is not recursive.  Issuing `&DRAW` while recording merely copies all the commands from one drawing into another.
