@@ -120,12 +120,39 @@ BLOAD PIC2,A$7000
 
 This can be much faster since nothing has to be drawn.
 
+## Modify in Place
+
+You can modify a picture in place provided the old operations are replaced with new operations of the same length, e.g.
+
+```bas
+&SEEKG(A0,5)
+&SEEKP(A0,5)
+&REC: &SCAN: &DRAW 5 AT -8,0
+GOSUB 1000: REM flush subroutine
+&STOP
+```
+
+This performs an 8 pixel shift of everything associated with operations 5 through 9.
+
+N.b. it is important to flush the stream.  Normally we use `&END`, but here we do not actually want to end the drawing.
+A subroutine that can be used in this situation is
+
+```bas
+1000 REM flush without ending
+1001 &DRAW 1 AT 0,0: REM flushes as long as there are more operations
+1001 L = PEEK(249): L = L - 8*INT(L/8): REM get last opcode
+1002 IF L = 0 THEN &END: REM there were no more operations
+1003 RETURN
+```
+
 ## Tips
 
 * The `&DRAW` command is stateful, specifically cursor, color and mode comprise a state.
    * generally the state should be set first in any drawing
    * splicing in a way that interrupts cursor state will lead to unexpected results
-* You can get the last drawing op-code by taking the remainder of `peek(249)/8`.
+* Get the end of picture pointer using `&SEEKG(<addr>,-1)` followed by `&TELLG`.
+* Get the last drawing op-code by taking the remainder of `peek(249)/8`.
+* Get a screen address using `&MOVE` followed by `peek(38) + peek(39)*256 + peek(229)`.  If `peek(49180)>127` the address is in auxiliary memory.
 * You can issue `&MODE` during recording, only the XOR bit is recorded.  Playback will not affect any other status bits.
    * However, `&MODE=128` will clear the recording bit, you probably want `&MODE=192`
    * This will also erase the information about the last drawing op-code (but not the command itself)
@@ -135,3 +162,17 @@ This can be much faster since nothing has to be drawn.
    * increment of 7 preserves byte alignment within the screen buffer
    * use common multiples of two or more to satisfy simultaneous conditions
 * `&DRAW` is not recursive.  Issuing `&DRAW` while recording merely copies all the commands from one drawing into another.
+* `&HPLOT` followed by `&HPLOT TO` renders the first pixel twice, which in XOR mode leaves it unchanged.  Using `&MOVE` is an alternative.
+
+## Picture Operation Codes
+
+Operation | Code | Arguments | Total Bits
+----------|------|-----------|-----------
+End | 000 | none | 3
+Color | 001 | dither pattern (16) | 19
+XOR | 010 | state (1) | 4
+Cursor | 011 | x (10), y (8) | 21
+Plot | 100 | x (10), y (8) | 21
+LineTo | 101 | x (10), y (8) | 21
+Trapezoid | 110 | x0 (10), x1 (10), x2 (10), x3 (10), y0 (8), y1 (8) | 59
+Stroke | 111 | x (10), y(8), brush (3) | 24

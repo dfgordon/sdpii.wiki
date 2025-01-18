@@ -10,6 +10,10 @@ Initializes double high resolution graphics.
 * reset mode and color
 * reset cursor
 
+## `& vers`
+
+Pushes the DHRLIB version number onto the cyclic stack.  Three successive `& pul > x` commands will retrieve the major, minor, and patch numbers in that order.
+
 ## `& mode=aexpr`
 
 Set the control and status bits directly.  The bits are stored in zero page at location 249.  The bits are as follows.
@@ -38,6 +42,13 @@ row | nib0 | nib1 | ...
 The above table shows how the colors are arranged by row and screen nibble.  If only `c1` is given, all cells have the value `c1`.
 As an example, `&hcolor = 1,2,2,1` leads to a checkerboard of blue and green, assuming an "ideal" display.
 
+## `& move to x,y`
+
+Position the cursor without plotting.
+
+* x (aexpr) - horizontal coordinate (0-559)
+* y (aexpr) - vertical coordinate (0-191)
+
 ## `& hplot [to] x,y [{to xn,yn}]`
 
 This works exactly the same way as the Applesoft `HPLOT`.
@@ -60,9 +71,34 @@ Render tile at column,row. Tiles must be loaded at (232). If XOR bit is set tile
 * x (aexpr) - column number (1-40), columns are 14 pixels
 * y (aexpr) - row number (1-24), rows are 8 pixels
 
+## `& trap at x0,x1,y0 to x2,x3,y1`
+
+Fill trapezoid defined by upper and lower segments with the current dither pattern, or invert if XOR bit is set.  Degeneracy is allowed, i.e., the trapezoid can yield a triangle, line, or point, depending on how many vertices overlap. See [Drawing Elements](DrawingElements).
+
+# Text
+
+The coordinates used for text follow the Applesoft convention of numbering columns from 1-40 and rows from 1-24.  These rows and columns define the basic 14x8 pixel *cell*.  In particular, when referring to a cell we always mean a 14x8 cell, even if the glyph is, say, 28x16.  As a corollary, fractional positioning and scrolling are possible.
+
+## `& aux`
+
+This stashes a font in auxiliary memory.  To do this carry out the following steps.
+
+* Load the font file at some address in main memory, `A0`
+* Set the (232) pointer to `A0`
+* Issue `& aux` - this copies the font data to auxiliary memory
+* Issue `POKE 233,0` - this causes `& print` to use the stashed font
+
+The following should be noted:
+
+* This does *not* interfere with the RAM disk
+* This feature only works for 14x8 glyphs
+* The first 96 glyphs are stored in pages 8 through 13
+* Any additional glyphs are stored in page 191
+* Page 191 is reserved by Apple, but normal versions of ProDOS do not use it
+
 ## `& print s at x,y`
 
-Print string to DHR screen at column (1-40),row (1-24). Font must be loaded at (232). If XOR bit is set text is inverted.
+Print string to DHR screen at column (1-40),row (1-24). Font must be loaded at (232), or stashed using `& aux`. If XOR bit is set text is inverted.
 
 * s (sexpr) - string to print
 * x (aexpr) - column number (1-40), columns are 14 pixels
@@ -75,16 +111,25 @@ N.b. the string argument has to be a strict string expression, e.g.:
 
 ## `& clear x0,y0 [to x1,y1]`
 
-Clear a range of 14x8 pixel tiles, especially useful for clearing text.  If `x1,y1` are omitted, the row is cleared from `x0,y0` to the right margin.
+Clear a range of 14x8 pixel tiles, especially text.  If `x1,y1` are omitted, the row is cleared from `x0,y0` to the right margin.
 
-* x0 (aexpr) - horizontal coordinate, upper left (1-40)
-* y0 (aexpr) - vertical coordinate, upper left (1-24)
-* x1 (aexpr) - horizontal coordinate, lower right (1-40)
-* y1 (aexpr) - vertical coordinate, lower right (1-24)
+* x0 (aexpr) - window corner, upper left, horizontal (1-40)
+* y0 (aexpr) - window corner, upper left, vertical (1-24)
+* x1 (aexpr) - window corner, lower right, horizontal (1-40)
+* y1 (aexpr) - window corner, lower right, vertical (1-24)
 
-## `& trap at x0,x1,y0 to x2,x3,y1`
+## `& scroll at x0,y0 to x1,y1 step dx,dy`
 
-Fill trapezoid defined by upper and lower segments with the current dither pattern, or invert if XOR bit is set.  Degeneracy is allowed, i.e., the trapezoid can yield a triangle, line, or point, depending on how many vertices overlap. See [Drawing Elements](DrawingElements).
+Scroll a range of 14x8 pixel tiles, especially text.  The boundary cells are unchanged.
+
+* x0 (aexpr) - window corner, upper left, horizontal (1-40)
+* y0 (aexpr) - window corner, upper left, vertical (1-24)
+* x1 (aexpr) - window corner, lower right, horizontal (1-40)
+* y1 (aexpr) - window corner, lower right, vertical (1-24)
+* dx (aexpr) - horizontal offset of source in units of cells
+* dy (aexpr) - vertical offset of source in units of cells
+
+N.b. the offsets are to the source data.
 
 # Pictures
 
@@ -103,12 +148,14 @@ Set the picture decoder's bitstream pointer.
 * `addr` (aexpr) - address of the start of the picture, or zero
 * `ops` (aexpr) - number of operations to skip from the start of picture, or if `addr=0`, the current position
 
+The pointer will not go past the end of picture marker.
+
 ## `&tellg(addr,bit,ops)`
 
 Read the picture decoder's bistream pointer.
 
 * `addr` (real) - variable to receive the byte address
-* `bit` (real) - variable to receive the bits yet to read at `addr`
+* `bit` (real) - variable to receive the bits yet to read at `addr` (1-8)
 * `ops` (real) - variable to receive the operation count at the current position
 
 ## `&seekp(addr,ops)`
@@ -118,12 +165,14 @@ Set the picture encoder's bitstream pointer.
 * `addr` (aexpr) - address of the start of the picture, or zero
 * `ops` (aexpr) - number of operations to skip from the start of picture, or if `addr=0`, the current position
 
+The pointer will not go past the end of picture marker.
+
 ## `&tellp(addr,bit,ops)`
 
 Read the picture encoder's bistream pointer.
 
 * `addr` (real) - variable to receive the byte address
-* `bit` (real) - variable to receive the bits yet to read at `addr`
+* `bit` (real) - variable to receive the bits yet to read at `addr` (1-8)
 * `ops` (real) - variable to receive the operation count at the current position
 
 When saving a picture, remember this gives the position *before* the end of picture marker.  Therefore add 3 bits to the total bit count.
@@ -146,22 +195,47 @@ Write the end of picture marker to the encoder's bitstream, without advancing th
 
 # Utility
 
-## `& bit (n,x)`
+## `& mod (x,y)`
+
+remainder of x/y assuming 16 bit integer values.  If x<0, the Euclid remainder is returned, e.g., `x=-1: &mod(x,8): ?x` gives 7.
+
+* `x` (real) - variable with numerator
+* `y` (aexpr) - expression with denominator
+* result is returned in `x`
+
+## `& and (x,n)`
+
+bitwise and assuming 8-bit integer values
+
+* `x` (real) - variable with value from 0-255
+* `n` (aexpr) - expression with value from 0-255
+* result is returned in `x`
+
+## `& or (x,n)`
+
+bitwise or assuming 8-bit integer values
+
+* `x` (real) - variable with value from 0-255
+* `n` (aexpr) - expression with value from 0-255
+* result is returned in `x`
+
+## `& bit (x,n)`
 
 test bit
 
+* `x` (real) - variable holding an 8-bit value to test
 * `n` (aexpr) - bit to test from 0 to 7
-* `x` (real) - variable holding a byte value to test, which also receives the result
+* result is returned in `x`
 
 ## `& psh < x`
 
-push a value onto the internal cyclic stack
+push an 8-bit value onto the internal cyclic stack
 
 * `x` (aexpr) - value to push from 0-255
 
 ## `& pul > real`
 
-pull byte from internal cyclic stack
+pull an 8-bit value from the internal cyclic stack
 
 * `x` (real) - variable to store the value
 

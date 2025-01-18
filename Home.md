@@ -10,11 +10,13 @@ This is an Apple II double high resolution (DHR) graphics package.  Components i
 
 ## Build
 
-Building requires PowerShell 7.4, Merlin32, and a2kit.  From PowerShell get to the project directory and run `build.ps1`.  You should now have a bootable WOZ in the `build` directory containing everything needed.  Some behaviors can be controlled by conditional assembly, e.g. [bounds checking](Optimizing).
+Building requires PowerShell 7.4, Merlin32, and a2kit.  It should work on any major operating system.  From PowerShell get to the project directory and run `build.ps1`.  You should now have a bootable WOZ in the `build` directory containing everything needed.  Some behaviors can be controlled by conditional assembly, e.g. [bounds checking](Optimizing).
+
+It is assumed Merlin and a2kit are in the path. You may want to set this up in, e.g., `$PROFILE.CurrentUserAllHosts`.
 
 ## Quick Start
 
-To try the ampersand library in immediate mode, just boot the floppy. You should get the FP prompt with the ampersands and a font preloaded.  Try this:
+To try the ampersand library in immediate mode, just boot the floppy. You should get the FP prompt with the ampersands and a font preloaded in auxiliary memory.  Try this:
 ```bas
 &dhr
 &hcolor = 11
@@ -23,4 +25,4 @@ To try the ampersand library in immediate mode, just boot the floppy. You should
 &stroke #7 at 500,100
 &print "Hello World!" at 1,1
 ```
-The (232) pointer is shared by `&PRINT` and `&TILE`, so be sure to reset it as needed.
+In order for the stashed font to work, the (232) pointer has to be in zero-page (lo-byte is ignored).  If (232) is in any other page, then (232) is the actual address of the font.  N.b. the same pointer is used to locate tiles, so if tiles and fonts are used together, one has to devise a strategy to update the pointer.
