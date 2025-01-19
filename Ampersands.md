@@ -92,9 +92,8 @@ The following should be noted:
 
 * This does *not* interfere with the RAM disk
 * This feature only works for 14x8 glyphs
-* The first 96 glyphs are stored in pages 8 through 13
-* Any additional glyphs are stored in page 191
-* Page 191 is reserved by Apple, but normal versions of ProDOS do not use it
+* The first 96 glyphs are stored in pages 8 through 13 of auxiliary memory
+* Any additional glyphs are stored in bank-switched memory, page 208, bank 2
 
 ## `& print s at x,y`
 
