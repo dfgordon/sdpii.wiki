@@ -10,6 +10,8 @@ Initializes double high resolution graphics.
 * reset mode and color
 * reset cursor
 
+The 80 column mode has to be activated first, e.g., with `PR#3`.
+
 ## `& vers`
 
 Pushes the DHRLIB version number onto the cyclic stack.  Three successive `& pul > x` commands will retrieve the major, minor, and patch numbers in that order.
@@ -51,7 +53,7 @@ Position the cursor without plotting.
 
 ## `& hplot [to] x,y [{to xn,yn}]`
 
-This works exactly the same way as the Applesoft `HPLOT`.
+This works exactly the same way as the Applesoft `HPLOT`, including its oddities.  If you need a reminder, check out [screen bits](Details.md#screen-bits-vs-color-nibbles), or [A2 graphics](A2Graphics) for a deeper dive.
 
 ## `& stroke #n at x,y`
 
@@ -63,21 +65,13 @@ Brush stroke at the given point.  See also [Drawing Elements](DrawingElements).
 
 Behavior near right or bottom margin of the screen is controlled by conditional assembly (default is wrap).
 
-## `& tile #n at x,y`
-
-Render tile at column,row. Tiles must be loaded at (232). If XOR bit is set tile is inverted.
-
-* n (aexpr) - tile number
-* x (aexpr) - column number (1-40), columns are 14 pixels
-* y (aexpr) - row number (1-24), rows are 8 pixels
-
 ## `& trap at x0,x1,y0 to x2,x3,y1`
 
 Fill trapezoid defined by upper and lower segments with the current dither pattern, or invert if XOR bit is set.  Degeneracy is allowed, i.e., the trapezoid can yield a triangle, line, or point, depending on how many vertices overlap. See [Drawing Elements](DrawingElements).
 
-# Text
+# Text and Tiles
 
-The coordinates used for text follow the Applesoft convention of numbering columns from 1-40 and rows from 1-24.  These rows and columns define the basic 14x8 pixel *cell*.  In particular, when referring to a cell we always mean a 14x8 cell, even if the glyph is, say, 28x16.  As a corollary, fractional positioning and scrolling are possible.
+The coordinates used for text and tiles follow the Applesoft convention of numbering columns from 1-40 and rows from 1-24.  These rows and columns define the basic 14x8 pixel *cell*.  In particular, when referring to a cell we always mean a 14x8 cell, even if the glyph is, say, 28x16.  As a corollary, fractional positioning and scrolling are possible.
 
 ## `& aux`
 
@@ -94,6 +88,21 @@ The following should be noted:
 * This feature only works for 14x8 glyphs
 * The first 96 glyphs are stored in pages 8 through 13 of auxiliary memory
 * Any additional glyphs are stored in bank-switched memory, page 208, bank 2
+
+## `& bank`
+
+This stashes a tile set in pages 212 - 223 of bank 2.  To do this carry out the following steps.
+
+* Load the tiles at some address in normal memory, `A0`
+* Set the (232) pointer to `A0`
+* Issue `& bank` - this unconditionally swaps 12 pages starting at `A0+2` with pages 212 - 223 of bank 2
+* Issue `POKE 233,0` - this causes `& tile` and `& map` to use the stashed tiles
+
+The following should be noted:
+
+* This uses a ProDOS reserved area
+* The displaced memory from bank 2 is available at `A0+2` after the swap
+* This feature only works for 28x16 tiles
 
 ## `& print s at x,y`
 
@@ -130,17 +139,44 @@ Scroll a range of 14x8 pixel tiles, especially text.  The boundary cells are unc
 
 N.b. the offsets are to the source data.
 
+## `& tile #n at x,y`
+
+Render tile at column,row. Tiles must be loaded at (232), or stashed using `& bank`. If XOR bit is set tile is inverted.
+
+* n (aexpr) - tile number
+* x (aexpr) - column number (1-40), columns are 14 pixels
+* y (aexpr) - row number (1-24), rows are 8 pixels
+
+## `& map at x1,y1 to x2,y2 at x,y`
+
+Render a map region bounded by `x1,y1,x2,y2`, at screen position `x,y`.  The map data is at (0).
+
+* x1 (aexpr) - window corner, upper left, horizontal, tile coordinates
+* y1 (aexpr) - window corner, upper left, vertical, tile coordinates
+* x2 (aexpr) - window corner, lower right, horizontal, tile coordinates
+* y2 (aexpr) - window corner, lower right, vertical, tile coordinates
+* x (aexpr) - display corner, upper left, horizontal (1-40)
+* y (aexpr) - display corner, upper left, vertical (1-24)
+
+*Tile coordinates* are zero-indexed.  The submap does not have to be entirely within the map, e.g., `x1,y1` can be negative.
+
+This deliberately uses the simplest possible encoding, one byte per tile.  It is envisioned that higher level code will populate a submap buffer by expanding other data.
+
+## `& av #n`
+
+Specify the avatar tile that will be displayed at the center of the map view.
+
 # Pictures
 
 ## `& draw [n] at x,y`
 
-Draw binary encoded picture.  The seek pointer should first be set using `&seekg`.
+Draw binary encoded picture.  The seek pointer should first be set using `& seekg`.
 
 * `n` (aexpr) - number of operations to execute, if ommited continue to end of drawing
 * `x` (aexpr) - horizontal offset, wrapping works if recorded coordinates were in range 0-1023
 * `y` (aexpr) - vertical offset, graceful wrapping only works downward
 
-## `&seekg(addr,ops)`
+## `& seekg(addr,ops)`
 
 Set the picture decoder's bitstream pointer.
 
@@ -149,7 +185,7 @@ Set the picture decoder's bitstream pointer.
 
 The pointer will not go past the end of picture marker.
 
-## `&tellg(addr,bit,ops)`
+## `& tellg(addr,bit,ops)`
 
 Read the picture decoder's bistream pointer.
 
@@ -157,7 +193,7 @@ Read the picture decoder's bistream pointer.
 * `bit` (real) - variable to receive the bits yet to read at `addr` (1-8)
 * `ops` (real) - variable to receive the operation count at the current position
 
-## `&seekp(addr,ops)`
+## `& seekp(addr,ops)`
 
 Set the picture encoder's bitstream pointer.
 
@@ -166,7 +202,7 @@ Set the picture encoder's bitstream pointer.
 
 The pointer will not go past the end of picture marker.
 
-## `&tellp(addr,bit,ops)`
+## `& tellp(addr,bit,ops)`
 
 Read the picture encoder's bistream pointer.
 
@@ -228,13 +264,13 @@ test bit
 
 ## `& psh < x`
 
-push an 8-bit value onto the internal cyclic stack
+Push an 8-bit value onto the cyclic stack.  The auxiliary stack page is used for storage.
 
 * `x` (aexpr) - value to push from 0-255
 
 ## `& pul > real`
 
-pull an 8-bit value from the internal cyclic stack
+Pull an 8-bit value from the cyclic stack.  The auxiliary stack page is used for storage.
 
 * `x` (real) - variable to store the value
 

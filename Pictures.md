@@ -3,17 +3,17 @@
 A picture in DHRLIB is a sequence of drawing commands encoded as a bitstream.
 Conditional assembly controls availability of some picture related commands.
 
-Command | `_builder=0` | `_builder=1`
-----|----|----
-`&DRAW` | &#x2714; | &#x2714;
-`&REC` |  | &#x2714;
-`&SCAN` |  | &#x2714;
-`&STOP` |  | &#x2714;
-`&END` |  | &#x2714;
-`&SEEKG` | &#x2714; | &#x2714;
-`&SEEKP` |  | &#x2714;
-`&TELLG` | &#x2714; | &#x2714;
-`&TELLP` |  | &#x2714;
+Command | `_pics<2` | `_pics=2` | `_pics=3`
+----|----|----|----
+`&DRAW` |  | &#x2714; | &#x2714;
+`&REC` |  |  | &#x2714;
+`&SCAN` |  |  | &#x2714;
+`&STOP` |  |  | &#x2714;
+`&END` |  |  | &#x2714;
+`&SEEKG` |  | &#x2714; | &#x2714;
+`&SEEKP` |  |  | &#x2714;
+`&TELLG` |  | &#x2714; | &#x2714;
+`&TELLP` |  |  | &#x2714;
 
 ## Basic Recording
 
