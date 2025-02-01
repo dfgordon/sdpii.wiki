@@ -51,3 +51,15 @@ The changes needed to support *writing* to page 2 appear to be (i) assemble DHRL
 The original SDP, or "Super Dungeon Plot," existed in some form since the early 1980's.  It was developed originally on the Apple II plus, where only normal high-resolution was available.  The peculiarity of the SDP approach is that there is no facility for handling bitmaps in the picture layer.  Instead, pictures are stored as drawing sequences.  This can be efficient if the artist takes care to minimize the number of strokes.  This was my youthful idea of compression.
 
 SDP II saves and renders pictures the same way as SDP, perhaps for old time's sake.  However it does this much better, with more efficient brushes, trapezoid fills, and bitstream encoding.
+
+## A2 Graphics
+
+Apple II graphics are built upon the idea of spoofing an analog decoder into interpreting digital data as a picture.  The decoders in question are those that were found in American color television sets (TV's) circa 1980.  These decoders work by separating a primary carrier, which encodes black and white, from a subcarrier, which encodes two color channels in phase quadrature.  It can be shown that the black and white signal plus the two color channels carry the same information as three color channels.
+
+The Apple II feeds the decoder a rectangular waveform made out of digital highs and lows in order to approximate a color picture.  In regular high-res, When the bits are alternated at the maximum rate, the period of the square wave matches the period of the color subcarrier.  The circuitry includes a phase shifter that is used to activate one color channel or the other, depending on the high bits in the screen buffer.
+
+In the case of DHGR, the bits can be alternated at quadruple the subcarrier frequency.  This way, the phase of the wave can be directly encoded in the bit patterns.  Specifically, four bits correspond to a full period of the subcarrier, so a shift by one bit is a 90 degree phase shift.  Call these four bits a *color nibble*.  Now the phase of the analog signal that the TV is expecting is fixed by a reference signal called the *color burst*.  This absolute phase also fixes the alignment of the color nibbles, i.e., the color nibble `0001` is blue only if it is aligned.  This alignment is tricky because in DHR the high bits in the screen buffer are passed over.  As a result, the color nibbles are aligned to nibble boundaries only if we agree to subtract out all the high bits from the overall bit sequence.
+
+To understand why `0001` is blue takes a bit of analysis.  Thinking in reverse, we may roughly say that some superposition of the three analog channels would be needed to produce this digital waveform.  Evidently this superposition corresponds to blue.  This blue arrangement plus the other fifteen possible arrangements give sixteen colors.
+
+Interestingly it is possible to get more colors out of DHR by taking advantage of the detailed characteristics of the analog color channels.  See Kris Kennaway's [ii-pix docs](https://github.com/KrisKennaway/ii-pix/blob/main/docs/dhr.md).

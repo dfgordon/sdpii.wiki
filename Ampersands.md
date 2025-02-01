@@ -53,7 +53,7 @@ Position the cursor without plotting.
 
 ## `& hplot [to] x,y [{to xn,yn}]`
 
-This works exactly the same way as the Applesoft `HPLOT`, including its oddities.  If you need a reminder, check out [screen bits](Details#screen-bits-vs-color-nibbles), or [A2 graphics](A2Graphics) for a deeper dive.
+This works exactly the same way as the Applesoft `HPLOT`, including its oddities.  If you need a reminder, check out [screen bits](Details#screen-bits-vs-color-nibbles), or [A2 graphics](Details#a2-graphics) for a deeper dive.
 
 ## `& stroke #n at x,y`
 
