@@ -11,7 +11,7 @@ The editor programs, `PAINT`, `REPAINT`, `MAP` and `TILE`, are designed to offer
 ## Painter
 
 * This actually uses a "draw model", but the purpose is to achieve the look of a painting
-* Drawing lines is subject to the well known pathologies of the Apple II screen, see [here](Details.md#screen-bits-vs-color-nibbles)
+* Drawing lines is subject to the well known pathologies of the Apple II screen, see [here](Details#screen-bits-vs-color-nibbles)
 * Trapezoids are more efficient than triangles: a triangle is composed to two degenerate trapezoids
 * After you stroke a trapezoid, the handles are advanced so you can quickly extend it downward
 * After you stroke a triangle, select the handle *opposite* the side where you wish to attach the next triangle, and move it into position

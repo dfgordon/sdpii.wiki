@@ -22,4 +22,4 @@ To try the ampersand library in immediate mode, just boot the floppy, which can 
 &print "Hello World!" at 1,1
 ```
 
-If the text looks bad, you may want to read [this](Details.md#video-models).
+If the text looks bad, you may want to read [this](Details#video-models).
