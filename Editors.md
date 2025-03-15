@@ -7,6 +7,7 @@ The editor programs, `PAINT`, `REPAINT`, `MAP` and `TILE`, are designed to offer
 * When a prompt shows the open or closed apple preceding a key, it usually means the apple key modifies the action in some way.  So if you see both apple modifiers preceding some other key, it probably means this keystroke performs three different, but related, actions.
 * The tab key is often used to cycle through prompts at the bottom of the screen.
 * The dither pattern selector uses tab to cycle through the four color nibbles involved, arrows to select the color of that nibble, and space to commit the pattern
+* The caret indicates the CTRL key, SPC means space bar, RET means return/enter key, ESC can cancel or simply exit depending on context
 
 ## Painter
 
@@ -25,9 +26,9 @@ The editor programs, `PAINT`, `REPAINT`, `MAP` and `TILE`, are designed to offer
 
 ## Tiler
 
-* There is a slow Applesoft loop involved with rendering the zoom view.  For a font glyph the wait is not bad, for a map tile it is a little more annoying.
-* The viewer allows you to swap positions
-* At present deleting a tile is not possible
+* To edit a tile, select `Modify` from the main menu, then use the arrows to select a tile, and press RET
+* Rearrange tiles by cutting and pasting in the `Modify` view.
+* When cutting, the end of the selection range is chosen after pressing `CTRL-X`.
 
 ## Repainter
 

@@ -23,19 +23,21 @@ The tile pixels are stored just as they are in the screen buffer.  In particular
 
 ## File Format
 
-The tiler program `TILE` allows you to create tile sets.  The format of the file is
+The tiler program `TILE` allows you to create tile sets.  Starting with v0.1.0, the format of the file is
 
 Offset | Value | Bytes
 -------|-------|-------
 0 | H = horizontal cells | 1
 1 | V = vertical cells | 1
-2 | pixel row 1 | H⨉2
-2+H⨉2 | pixel row 2 | H⨉2
-etc. | etc. | etc.
+2 | tile 1 auxiliary page | H⨉V⨉8
+2+H⨉V⨉8 | tile 1 main page | H⨉V⨉8
+2+2⨉H⨉V⨉8 | tile 2 auxiliary page | H⨉V⨉8
+2+3⨉H⨉V⨉8 | tile 2 main page | H⨉V⨉8
+etc. | |
 
-After the last pixel row, the next tile immediately begins.  The number of tiles can be worked out using `N = (L-2)/(H*V*16)`, where `L` is the length of the file.
+The page data consists of the screen bytes for the tile in reverse memory order.  The number of tiles can be worked out using `N = (L-2)/(H*V*16)`, where `L` is the length of the file.
 
-The pixel row data is stored in left-to-right order as seen on the screen (i.e., auxiliary byte precedes main byte).
+The v0.0.0 tiles can be converted using `scripts/dev/upgradeTiles.py`.  This requires Python and a2kit.
 
 ## Text
 
@@ -45,7 +47,7 @@ A font is nothing more than a 1x1 tile set.  See the `&aux` ampersand for how to
 
 ## Map
 
-The mapper program `MAP` allows you to create an uncompressed map composed of tiles.  The `&map` ampersand can display a sub-region of the map.  DHRLIB does not deal with map compression.  The idea is that higher level code will extract a submap from a large, possibly compressed map, in its own way.  The submap can then be passed to DHRLIB for rendering.  The uncompressed map format is as follows:
+The mapper program `MAP` allows you to create an uncompressed map composed of tiles.  Only 2⨉2 tiles are allowed in maps.  The `&map` ampersand can display a sub-region of the map.  DHRLIB does not deal with map compression.  The idea is that higher level code will extract a submap from a large, possibly compressed map, in its own way.  The submap can then be passed to DHRLIB for rendering.  The uncompressed map format is as follows:
 
 Offset | Value | Bytes
 -------|-------|-------
