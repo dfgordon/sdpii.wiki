@@ -64,6 +64,10 @@ The interior terrain is stored as a sequence of rows, with one byte per tile.  T
 
 See the `&bank` ampersand for how to stash a tile set in bank switched memory for use by `&map`.
 
+## Multi-level Maps
+
+The `MAP` program provides for multi-level maps.  The format is nothing more than the concatenation of single-level maps (including header).  `MAP` assumes every level has the same dimensions, although nothing in `DHRLIB` requires this.  In fact, there is no notion of multi-level maps in `DHRLIB` at all.  To change levels you simply change the map pointer.
+
 ## Scrolling
 
 There is a `&scroll` ampersand that can scroll an arbitrary screen window.  It operates on cells.  It is *not* recommended to use this for map scrolling.  Maps are scrolled by simply repainting the map window.  While it is possible to make this operation faster and smoother by copying screen cells, the added complexity has, so far, not been worth it.
