@@ -23,3 +23,22 @@ To try the ampersand library in immediate mode, just boot the floppy, which can 
 ```
 
 If the text looks bad, you may want to read [this](Details#video-models).
+
+## Hard Drive Installation
+
+If you want to install SDP II on a ProDOS hard drive:
+
+* Boot the floppy
+* Type `-HD.INSTALL` when you see the FP prompt.
+* Follow the prompts to select the install location.
+
+This should also work on other kinds of ProDOS volumes (e.g. MicroDrive).
+
+## Running Components
+
+There is no main menu, you just run things from the FP prompt.
+
+* `-CONFIG` sets up default paths and tiles
+* `-PAINT` and `-REPAINT` work with pictures
+* `-TILE` creates tile sets (or fonts)
+* `-MAP` creates maps (create a tile set first)

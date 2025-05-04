@@ -32,6 +32,6 @@ The editor programs, `PAINT`, `REPAINT`, `MAP` and `TILE`, are designed to offer
 
 ## Repainter
 
-This exists because the 6K of space available (by default) to a graphical Applesoft program is not enough to do everything we may want to do with pictures.
-
-As of this writing, the Repainter is a work in progress.
+* Selecting a range of commands is required before using the move command.
+* When recoloring, you will be guided through each point in the command stream where the color is changed.  After selecting one such command, a new 16 bit dither pattern is selected.  The old color can be replaced with the new color either for this command, or for all commands.
+* Recoloring will only affect portions of the screen where a color mask was actually used, i.e., colors created by individual pixel manipulations are not directly affected.
