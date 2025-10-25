@@ -22,6 +22,7 @@ The editor programs, `PAINT`, `REPAINT`, `MAP` and `TILE`, are designed to offer
 * You can use the numeric keypad to move, including diagonally
 * When tiles are loaded, they initially occupy the map workspace, before being stashed in bank 2.  This is why the program will sometimes demand that it be restarted before re-loading tiles.
 * There will be an "avatar" tile always displayed at the center of the map view.  You can control which tile is used for this in settings.
+* Denizens are placed on the map using `D`, and removed using open-apple `D`. The program cannot stop you from using terrain as denizens or vice-versa. Mix-ups cannot be detected by eye, so an error checking program is likely important.
 * If you are using some version of ProDOS that uses the area in bank 2 above $D400, there could be a problem.  The Mapper saves this memory to disk before using it, and restores it upon exit, which hopefully mitigates any possible problems.
 
 ## Tiler

@@ -8,7 +8,9 @@ Double high-resolution is sometimes described as a 140x192 pixel screen with 16 
 
 ![ideal](hello-ideal.png) emulated RGB card
 
-What happens is that if the video is using some sort of "idealized" model, the placement of a specific pixel only affects the color of the four-pixel bin in which it is situated.  In a more realistic model, this same effect exists, but is blended in a complicated way with the fine-grained pixel position.  This distinction can lead to noticeable differences in a picture.  Unfortunately, modern Apple II video options are sometimes limited to idealized models, which do not play well with SDP II.
+What happens is that if the video is using some sort of "idealized" model, the placement of a specific pixel only affects the color of the four-pixel bin in which it is situated.  In a more "realistic" model, this same effect exists, but is blended in a complicated way with the fine-grained pixel position.  For the best experience with SDP II, realistic models are better.
+
+Video models matter for hardware too.  Specialized adaptors might perform idealized conversions, and modern screens with analog inputs will usually decode the signal "too intelligently."
 
 The above visualizations were created using the [AppleWin](https://github.com/AppleWin/AppleWin) emulator.
 

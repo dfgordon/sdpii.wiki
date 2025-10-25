@@ -104,18 +104,12 @@ The following should be noted:
 * The displaced memory from bank 2 is available at `A0+2` after the swap
 * This feature only works for 28x16 tiles
 
-## `& print s at x,y`
+## `& pr#`
 
-Print string to DHR screen at column (1-40),row (1-24). Font must be loaded at (232), or stashed using `& aux`. If XOR bit is set text is inverted.
+Redirect output so that `PRINT` works on the DHGR screen. Font must be loaded at (232), or stashed using `& aux`.
+If XOR bit is set text is inverted (Applesoft `INVERSE` is ignored).
 
-* s (sexpr) - string to print
-* x (aexpr) - column number (1-40), columns are 14 pixels
-* y (aexpr) - row number (1-24), rows are 8 pixels
-
-N.b. the string argument has to be a strict string expression, e.g.:
-
-* `& print "there are ";X;" items" at 1,1` does not work
-* `& print "there are " + str$(X) + " items" at 1,1` does work
+There is no argument.  ProDOS hooks are active, so `print chr$(4);"pr#3"` restores.
 
 ## `& clear x0,y0 [to x1,y1]`
 
@@ -165,6 +159,26 @@ This deliberately uses the simplest possible encoding, one byte per tile.  It is
 ## `& av #n`
 
 Specify the avatar tile that will be displayed at the center of the map view.
+
+## `&den (op,expr1,expr2,expr3)`
+
+Denizen operations, the first argument selects the operation:
+
+* init (op=0)
+    - `expr1` gives the address of the extended map
+    - `expr3` gives the address of the denizen data
+    - other arguments ignored
+* delete (op=255)
+    - `expr3` gives the offset of the denizen to delete
+    - other arguments ignored
+    - ignored if there is no denizen at the offset
+* insert (op=1)
+    - `expr1` gives the index to the tile representing the new denizen (byte value)
+    - `expr2` gives the auxiliary data (byte value)
+    - `expr3` gives the offset of the denizen to insert
+    - results undefined if denizen count has already reached 64
+
+When computing the offsets, use the address of the extended map as the origin, see [Tiles](Tiles).
 
 # Pictures
 
@@ -274,4 +288,6 @@ Pull an 8-bit value from the cyclic stack.  The auxiliary stack page is used for
 
 * `x` (real) - variable to store the value
 
+## `&zoom(bits,x,y)`
 
+This renders a byte as a linear pixel map using 8-pixel cells.  It is used for the zoom view in the Tiler.

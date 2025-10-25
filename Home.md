@@ -19,10 +19,16 @@ To try the ampersand library in immediate mode, just boot the floppy, which can 
 &trap at 10,50,10 to 20,30,50
 &hcolor = 1,1,2,2
 &stroke #7 at 500,100
-&print "Hello World!" at 1,1
 ```
 
-If the text looks bad, you may want to read [this](Details#video-models).
+To add text you have to write a small program, type `new` and then:
+
+```bas
+10 & pr#: htab 1: vtab 1: print "Hello World!"
+20 print chr$(4);"pr#3"
+```
+
+Then type `run`. If the text looks bad, you may want to read [this](Details#video-models).
 
 ## Hard Drive Installation
 
