@@ -1,4 +1,23 @@
 
+# Extensions
+
+There is a way to hook an extension library into DHRLIB, so that the extension doesn't need its own ampersand vector or dispatcher.  The extension library has to provide a table of the form
+
+```asm
+extension   ASC 'CMD1',00
+            DA  myRoutine1
+            ASC 'CMD2',00
+            DA  myRoutine2
+*           ...other routines
+            HEX 00
+```
+
+From BASIC issue `& ext = <address of extension>` to hook this library in.  You can unhook it with `& ext = 0`.
+
+The DHRLIB dispatcher is written to be small, so if some commands are left-substrings of others, order matters.  The command that is the substring has to come second.
+
+The DHRLIB dispatcher will try the extension ampersands first.  Therefore the extension commands cannot be left-substrings of any native commands.  The reverse is OK.
+
 # Core Graphics
 
 ## `& dhr`
@@ -80,11 +99,12 @@ This stashes a font in auxiliary memory.  To do this carry out the following ste
 * Load the font file at some address in main memory, `A0`
 * Set the (232) pointer to `A0`
 * Issue `& aux` - this copies the font data to auxiliary memory
-* Issue `POKE 233,0` - this causes `& print` to use the stashed font
+* Issue `POKE 233,0` - this causes redirected output to use the stashed font
 
 The following should be noted:
 
-* This does *not* interfere with the RAM disk
+* This will not corrupt the RAM disk, but accessing `/RAM` can corrupt the font
+    - `/RAM` access tends to overwrite pages 12 and 13 (blanks out lower case)
 * This feature only works for 14x8 glyphs
 * The first 96 glyphs are stored in pages 8 through 13 of auxiliary memory
 * Any additional glyphs are stored in bank-switched memory, page 208, bank 2
@@ -166,19 +186,29 @@ Denizen operations, the first argument selects the operation:
 
 * init (op=0)
     - `expr1` gives the address of the extended map
-    - `expr3` gives the address of the denizen data
+    - `expr3` gives the address of the denizen buffer
     - other arguments ignored
 * delete (op=255)
-    - `expr3` gives the offset of the denizen to delete
+    - `expr3` gives the offset of the tile where the denizen is located
     - other arguments ignored
     - ignored if there is no denizen at the offset
 * insert (op=1)
-    - `expr1` gives the index to the tile representing the new denizen (byte value)
+    - `expr1` gives the index of the tile representing the new denizen (byte value)
     - `expr2` gives the auxiliary data (byte value)
-    - `expr3` gives the offset of the denizen to insert
+    - `expr3` gives the offset of the tile where the denizen is inserted
     - results undefined if denizen count has already reached 64
+* find (op=2)
+    - `expr3` gives the offset of the tile where the denizen is located
+    - other arguments ignored
+    - returns the offset into the denizen buffer, or 255 if the search fails
+    - return value is pushed onto the cyclic stack
 
-When computing the offsets, use the address of the extended map as the origin, see [Tiles](Tiles).
+Note this ampersand is concerned with two different offsets:
+
+1. offset from start of extended map to the denizen's tile
+2. offset from start of denizen buffer to the denizen's record
+
+Usually we know the first and are trying to find the second.
 
 # Pictures
 
