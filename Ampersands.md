@@ -1,23 +1,3 @@
-
-# Extensions
-
-There is a way to hook an extension library into DHRLIB, so that the extension doesn't need its own ampersand vector or dispatcher.  The extension library has to provide a table of the form
-
-```asm
-extension   ASC 'CMD1',00
-            DA  myRoutine1
-            ASC 'CMD2',00
-            DA  myRoutine2
-*           ...other routines
-            HEX 00
-```
-
-From BASIC issue `& ext = <address of extension>` to hook this library in.  You can unhook it with `& ext = 0`.
-
-The DHRLIB dispatcher is written to be small, so if some commands are left-substrings of others, order matters.  The command that is the substring has to come second.
-
-The DHRLIB dispatcher will try the extension ampersands first.  Therefore the extension commands cannot be left-substrings of any native commands.  The reverse is OK.
-
 # Core Graphics
 
 ## `& dhr`
@@ -273,6 +253,14 @@ Stop recording and start rendering, shortcut for un-setting bits 5 and 6 of `mod
 Write the end of picture marker to the encoder's bitstream, without advancing the seek pointer.  This also flushes the output stream, which can be important to assure the last few bits are actually written.
 
 # Utility
+
+## `& ext = addr`
+
+Hook an external library into the DHRLIB dispatcher.
+
+* `addr` (aexpr) - address of the external library's ampersand table, or 0 to unhook
+
+See [Extensions](Extensions) for details.
 
 ## `& mod (x,y)`
 
