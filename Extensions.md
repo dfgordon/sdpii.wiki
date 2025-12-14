@@ -25,7 +25,7 @@ The DHRLIB syntax convention is to prefer BASIC-style syntax, falling back to fu
 
 ## Maintaining Aux State
 
-DHRLIB maintains the state of the main/auxiliary display switch ("aux state") in zero page location 254.  Ampersands that either affect the aux state or disturb location 254 are supposed to return by first putting the aux state in 254 and then switching to main memory.  Then when the next ampersand is dispatched, DHRLIB can restore the state.
+DHRLIB maintains the state of the main/auxiliary display switch ("aux state") in zero page location 254.  Ampersands that either affect the aux state or disturb location 254 are supposed to return by first putting the aux state in 254 and then restoring the state of the caller.  Then when the next ampersand is dispatched, DHRLIB can restore its own state.
 
 Extensions are free to manipulate the aux state, but should follow the above convention in order to avoid disturbing the DHRLIB drawing state.
 
@@ -36,7 +36,7 @@ Extensions may want to use either the main or auxiliary text pages for code.  Wh
 * Use this space for code that never reads or writes to the display
     - If the code is in the main text area, precede the ampersand with `S = PEEK(254): POKE 254,0`
     - If the code is in the auxiliary text area, precede the ampersand with `S = PEEK(254): POKE 254,255`
-    - In either case follow the ampersand with `POKE 254,S`
+    - In either case follow the ampersand with `POKE 254,S` (can be omitted if DHRLIB state is unimportant)
 * Put identical code and data in both main and auxiliary text pages *and*
     - never write to the text pages *or*
     - always write identical data to both main and auxiliary text pages

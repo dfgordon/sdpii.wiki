@@ -111,9 +111,9 @@ If XOR bit is set text is inverted (Applesoft `INVERSE` is ignored).
 
 There is no argument.  ProDOS hooks are active, so `print chr$(4);"pr#3"` restores.
 
-## `& clear x0,y0 [to x1,y1]`
+## `& clear [x0,y0] [to x1,y1]`
 
-Clear a range of 14x8 pixel tiles, especially text.  If `x1,y1` are omitted, the row is cleared from `x0,y0` to the right margin.
+Clear a range of 14x8 pixel tiles, especially text.  If `x0,y0` are omitted, the starting point is the current cursor position.  If `x1,y1` are omitted, the ending point is the right margin.
 
 * x0 (aexpr) - window corner, upper left, horizontal (1-40)
 * y0 (aexpr) - window corner, upper left, vertical (1-24)
@@ -141,7 +141,7 @@ Render tile at column,row. Tiles must be loaded at (232), or stashed using `& ba
 * x (aexpr) - column number (1-40), columns are 14 pixels
 * y (aexpr) - row number (1-24), rows are 8 pixels
 
-## `& map at x1,y1 to x2,y2 at x,y`
+## `& map [at x1,y1 to x2,y2] [at x,y]`
 
 Render a map region bounded by `x1,y1,x2,y2`, at screen position `x,y`.  The map data is at (0).
 
@@ -154,7 +154,15 @@ Render a map region bounded by `x1,y1,x2,y2`, at screen position `x,y`.  The map
 
 *Tile coordinates* are zero-indexed.  The submap does not have to be entirely within the map, e.g., `x1,y1` can be negative.
 
-This deliberately uses the simplest possible encoding, one byte per tile.  It is envisioned that higher level code will populate a submap buffer by expanding other data.
+This deliberately uses the simplest possible encoding, one byte per tile.  It is envisioned that higher level code will populate a submap buffer by expanding other data.  Note this is optionally factored into two operations, e.g.
+
+```bas
+10 &map at 1,1 to 9,7: rem copy submap to input buffer
+15 rem user's own ampersand to perform a map expansion can go here
+20 &map at 3,3: rem render submap at screen cell 3,3
+```
+
+The operation on line 10 will correctly setup the submap header and ghost cells even if the map is compressed, thereby reducing the scope of the tasks that the user's map expander has to do.
 
 ## `& av #n`
 
