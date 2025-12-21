@@ -106,7 +106,12 @@ Offset | Value | Bytes | Notes
 This is easily distinguished from an ordinary map file by the leading 0.
 `MAP` does not create any auxiliary data, but will preserve it if it already exists.
 
-`DHRLIB` will automatically maintain the denizen count, but other than that, it never parses the extended map.  Instead, your BASIC code calculates addresses within it to be passed into `DHRLIB`.
+`DHRLIB` will automatically maintain the denizen count, but other than that, it never parses the extended map header.  Instead, your BASIC code calculates addresses within the extended map to be passed into `DHRLIB`.
+
+
+## Compressed Maps
+
+`DHRLIB` does not handle compressed maps, but is designed so that extensions can provide this if necessary.  For more see the [Extensions](Extensions) page.
 
 ## Scrolling
 

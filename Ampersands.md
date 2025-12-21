@@ -164,6 +164,8 @@ This deliberately uses the simplest possible encoding, one byte per tile.  It is
 
 The operation on line 10 will correctly setup the submap header and ghost cells even if the map is compressed, thereby reducing the scope of the tasks that the user's map expander has to do.
 
+For more on compressed maps see [Extensions](Extensions).
+
 ## `& av #n`
 
 Specify the avatar tile that will be displayed at the center of the map view.
