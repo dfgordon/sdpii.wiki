@@ -42,6 +42,8 @@ Extensions may want to use either the main or auxiliary text pages for code.  Wh
     - never write to the text pages *or*
     - always write identical data to both main and auxiliary text pages
 
+There is also the problem that the monitor and/or firmware may be using "screen holes" either as temporary or even permanent storage.  Whether this can be worked around is still being investigated.
+
 ## Zero Page Usage
 
 DHRLIB, in combination with its dependencies, uses almost all of the main zero page.  The locations that are not used are
@@ -62,7 +64,7 @@ The auxiliary zero page is not used at all (but remember the upper half is reser
 
 ### Expanding the Full Map
 
-If the user wants to take the approach of expanding the whole map all at once (probably in place), then there no particular difficulty.  Just expand the map and work with it as usual.
+If the user wants to take the approach of expanding the whole map all at once (probably in place), then there is no particular difficulty.  Just expand the map and work with it as usual.
 
 ### Expanding Submaps
 
