@@ -31,18 +31,17 @@ Extensions are free to manipulate the aux state, but should follow the above con
 
 ## Using Text Pages for Code
 
-Extensions may want to use either the main or auxiliary text pages for code.  When DHRLIB switches between main and auxiliary display memory, the text pages are also perforce switched.  To run code in the switched areas the following methods can be considered.
+Extensions may want to use either the main or auxiliary text pages for code.  Even if native text is never used, there are still the following issues:
 
-* Use this space for code that never switches the display
-    - DHGR text is OK because `gout` restores the state of the caller
-    - If the code is in the main text area, precede the ampersand with `S = PEEK(254): POKE 254,0`
-    - If the code is in the auxiliary text area, precede the ampersand with `S = PEEK(254): POKE 254,255`
-    - In either case follow the ampersand with `POKE 254,S` (can be omitted if DHRLIB state is unimportant)
-* Put identical code and data in both main and auxiliary text pages *and*
-    - never write to the text pages *or*
-    - always write identical data to both main and auxiliary text pages
+1. Screen holes are used by peripherals and the 80 column firmware, so code in the main text pages must be assembled and loaded with care in order to pass them over.  There are 8 screen holes of 8 bytes each at locations `$478 + n*$80`, where n is from 0 to 7.
+2. When ProDOS accesses a text file, it writes to the screen at the location of the cursor.  This can mostly be worked around by putting `HTAB 1: VTAB 24` before opening a text file, which protects up to $7D0.  In theory one can put `HTAB 40` before every `INPUT` statement to protect up to $7F7.  The aforementioned protection does not extend to screen holes.
+3. When switching between main and auxiliary display memory, the text pages are also perforce switched.  As a result, code loaded in the text pages should not try to access the DHGR screen, unless by calling some routine in a safe location that restores the state before returning (e.g. redirected output is OK).
 
-There is also the problem that the monitor and/or firmware may be using "screen holes" either as temporary or even permanent storage.  Whether this can be worked around is still being investigated.
+You can control whether an ampersand is dispatched to MAIN or AUX using location 254:
+
+* If the code is in the main text area, precede the ampersand with `S = PEEK(254): POKE 254,0`
+* If the code is in the auxiliary text area, precede the ampersand with `S = PEEK(254): POKE 254,255`
+* In either case follow the ampersand with `POKE 254,S` (can be omitted if DHRLIB state is unimportant)
 
 ## Zero Page Usage
 
