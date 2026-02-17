@@ -13,7 +13,7 @@ The 80 column mode has to be activated first, e.g., with `PR#3`.
 
 ## `& vers`
 
-Pushes the DHRLIB version number onto the cyclic stack.  Three successive `& pul > x` commands will retrieve the major, minor, and patch numbers in that order.
+Pushes the DHRLIB version number onto the auxiliary stack.  Three successive `& pul > x` commands will retrieve the major, minor, and patch numbers in that order.
 
 ## `& mode=aexpr`
 
@@ -24,6 +24,8 @@ Set the control and status bits directly.  The bits are stored in zero page at l
 * bit 5 is the scanning bit, if set drawing commands are not rendered, but may be recorded.
 * bit 6 is the recording bit, if set drawing commands are recorded.
 * bit 7 is the exlusive or (XOR) bit, if set then drawing will flip screen bits, rather than coloring the screen.
+
+The drawing mode does not affect text or tiles.
 
 ## `& hcolor = c1[,c2,c3,c4]`
 
@@ -107,7 +109,7 @@ The following should be noted:
 ## `& pr#`
 
 Redirect output so that `PRINT` works on the DHGR screen. Font must be loaded at (232), or stashed using `& aux`.
-If XOR bit is set text is inverted (Applesoft `INVERSE` is ignored).
+Inverse text can be handled using `INVERSE` and `NORMAL` as usual.
 
 There is no argument.  ProDOS hooks are active, so `print chr$(4);"pr#3"` restores.
 
@@ -135,16 +137,21 @@ N.b. the offsets are to the source data.
 
 ## `& tile #n at x,y`
 
-Render tile at column,row. Tiles must be loaded at (232), or stashed using `& bank`. If XOR bit is set tile is inverted.
+Render tile at column,row. Tiles must be loaded at (232), or stashed using `& bank`. Tiles respond to `NORMAL` and `INVERSE`.
 
 * n (aexpr) - tile number
 * x (aexpr) - column number (1-40), columns are 14 pixels
 * y (aexpr) - row number (1-24), rows are 8 pixels
 
-## `& map [at x1,y1 to x2,y2] [at x,y]`
+## `& map { (addr) | at x1,y1 to x2,y2 [at x,y] | at x,y }`
 
-Render a map region bounded by `x1,y1,x2,y2`, at screen position `x,y`.  The map data is at (0).
+The first form sets the address of the level header, which is copied to $0000, the address can also be poked in for the same effect.
 
+The second copies a submap bounded by `x1,y1,x2,y2` to the input buffer, optionally rendering it at screen position `x,y`.
+
+The third renders a submap already in the input buffer at screen position `x,y`.
+
+* addr (aexpr) - address of the map level's header
 * x1 (aexpr) - window corner, upper left, horizontal, tile coordinates
 * y1 (aexpr) - window corner, upper left, vertical, tile coordinates
 * x2 (aexpr) - window corner, lower right, horizontal, tile coordinates
@@ -154,10 +161,10 @@ Render a map region bounded by `x1,y1,x2,y2`, at screen position `x,y`.  The map
 
 *Tile coordinates* are zero-indexed.  The submap does not have to be entirely within the map, e.g., `x1,y1` can be negative.
 
-This deliberately uses the simplest possible encoding, one byte per tile.  It is envisioned that higher level code will populate a submap buffer by expanding other data.  Note this is optionally factored into two operations, e.g.
+This deliberately uses the simplest possible encoding, one byte per tile.  It is envisioned that higher level code will handle expansion of compressed data.  An expansion can be inserted if the operations are factored:
 
 ```bas
-10 &map at 1,1 to 9,7: rem copy submap to input buffer
+10 &map(addr): &map at 1,1 to 9,7: rem copy submap to input buffer
 15 rem user's own ampersand to perform a map expansion can go here
 20 &map at 3,3: rem render submap at screen cell 3,3
 ```
@@ -191,7 +198,7 @@ Denizen operations, the first argument selects the operation:
     - `expr3` gives the offset of the tile where the denizen is located
     - other arguments ignored
     - returns the offset into the denizen buffer, or 255 if the search fails
-    - return value is pushed onto the cyclic stack
+    - return value is pushed onto the auxiliary stack
 
 Note this ampersand is concerned with two different offsets:
 
@@ -280,6 +287,8 @@ remainder of x/y assuming 16 bit integer values.  If x<0, the Euclid remainder i
 * `y` (aexpr) - expression with denominator
 * result is returned in `x`
 
+One use is wrap-around, e.g., if a DHGR coordinate might be out of bounds execute `&mod(x,560)`.
+
 ## `& and (x,n)`
 
 bitwise and assuming 8-bit integer values
@@ -306,13 +315,21 @@ test bit
 
 ## `& psh < x`
 
-Push an 8-bit value onto the cyclic stack.  The auxiliary stack page is used for storage.
+Push an 8-bit value onto the auxiliary stack.
 
 * `x` (aexpr) - value to push from 0-255
 
+## `& psh16 < x`
+
+Push a 16-bit value onto the auxiliary stack, the most significant byte is pushed first.  This can be a faster and more elegant way to factor an address, e.g.
+
+```bas
+10 & psh16 < addr: &pul > lo: &pul > hi
+```
+
 ## `& pul > real`
 
-Pull an 8-bit value from the cyclic stack.  The auxiliary stack page is used for storage.
+Pull an 8-bit value from the auxiliary stack.
 
 * `x` (real) - variable to store the value
 
