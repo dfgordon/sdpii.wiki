@@ -336,3 +336,25 @@ Pull an 8-bit value from the auxiliary stack.
 ## `&zoom(bits,x,y)`
 
 This renders a byte as a linear pixel map using 8-pixel cells.  It is used for the zoom view in the Tiler.
+
+# Game Library
+
+The game version of the library has additional functionality, but less error checking.
+It is intended to occupy the 6K between $0800 and $2000.
+
+## `& pul > 0`
+
+Pull a byte from the auxiliary stack and throw away the value.
+If the value is not needed, this avoids dirtying a variable unnecessarily, makes the code more clear, and saves some cycles.
+
+## `& get a[,dx,dy]`
+
+Wait for a keypress and save the byte value, and optionally save directional values.
+
+* `a` (real) - variable to store the ASCII code for the keypress
+* `dx` (real) - can be 0, 1, or -1, depending on direction key that was pressed (or not)
+* `dy` (real) - can be 0, 1, or -1, depending on direction key that was pressed (or not)
+
+The direction keys are hard coded as arrow keys and numbers.
+The numbers are treated as if originating on a numeric keypad.
+This supports diagonal directions, i.e., pressing `7` would give `dx` = `dy` = -1.
