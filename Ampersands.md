@@ -358,3 +358,19 @@ Wait for a keypress and save the byte value, and optionally save directional val
 The direction keys are hard coded as arrow keys and numbers.
 The numbers are treated as if originating on a numeric keypad.
 This supports diagonal directions, i.e., pressing `7` would give `dx` = `dy` = -1.
+
+## `& input (a$,m)`
+
+Get a line of input terminated by a carriage return.  This can be used as an "input anything" routine,
+but equally importantly it allows for echoing characters to the DHGR screen.
+
+* `a$` (str) - string variable to receive the input
+* `m` (aexpr) - mode
+
+The mode refers either to a built-in filter operator, or a length limiter:
+
+* `m = 0` - Use if the input source is not the keyboard.  Firmware will be invoked, and DHGR echo is suppressed.
+* `m = 1` - Only accept characters that are consistent with a ProDOS file name, the maximum length is 13 to allow for a two-character prefix or suffix.
+* `m > 1` - The maximum length of the string is `m`
+
+It should be emphasized that `m > 0` *always* reads the keyboard with DHGR echo.
