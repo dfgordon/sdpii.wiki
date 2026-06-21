@@ -13,6 +13,10 @@ extension   ASC 'CMD1',00
 
 From BASIC issue `& ext = <address of extension>` to hook this library in.  You can unhook it with `& ext = 0`.
 
+## Header File
+
+Extensions that want to access DHRLIB directly can take advantage of the auto-generated header file `dhrlib.g.equ.S`.  This is a build product that is specific to each release (there is no attempt to keep entry points stable).  The auto-generated header is provided only for the game library with `ORG $0800`.
+
 ## Syntax Rules
 
 The DHRLIB dispatcher is written to be small, so if some commands are left-substrings of others, order matters.  The command that is the substring has to come second.
@@ -25,9 +29,9 @@ The DHRLIB syntax convention is to prefer BASIC-style syntax, falling back to fu
 
 ## Maintaining Aux State
 
-DHRLIB maintains the state of the main/auxiliary display switch ("aux state") in zero page location 254.  Ampersands that either affect the aux state or disturb location 254 are supposed to return by first putting the aux state in 254 and then restoring the state of the caller.  Then when the next ampersand is dispatched, DHRLIB can restore its own state.
+There is a return convention that is sometimes necessary to maintain the state of the main/auxiliary display switch ("aux-state").  DHRLIB maintains the aux-state in zero page location 254.  Ampersands that either affect the aux-state or disturb location 254 are supposed to return by first putting the aux-state in 254 and then restoring the state of the caller.  Then when the next ampersand is dispatched, DHRLIB can restore its own state.
 
-Extensions are free to manipulate the aux state, but should follow the above convention in order to avoid disturbing the DHRLIB drawing state.
+An extension ampersand that needs to follow this convention can do so by closing with `JMP ampDone` (as of this writing `ampDone` is not exposed by the auto-generated header file).  Ampersands that neither interact with the aux-state nor disturb location 254 can omit this step.
 
 ## Using Text Pages for Code
 
