@@ -31,7 +31,7 @@ The DHRLIB syntax convention is to prefer BASIC-style syntax, falling back to fu
 
 There is a return convention that is sometimes necessary to maintain the state of the main/auxiliary display switch ("aux-state").  DHRLIB maintains the aux-state in zero page location 254.  Ampersands that either affect the aux-state or disturb location 254 are supposed to return by first putting the aux-state in 254 and then restoring the state of the caller.  Then when the next ampersand is dispatched, DHRLIB can restore its own state.
 
-An extension ampersand that needs to follow this convention can do so by closing with `JMP ampDone` (as of this writing `ampDone` is not exposed by the auto-generated header file).  Ampersands that neither interact with the aux-state nor disturb location 254 can omit this step.
+An extension ampersand that needs to follow this convention can do so by closing with `JMP ampDone` (defined in `dhrlib.g.equ.S`).  Ampersands that neither interact with the aux-state nor disturb location 254 can omit this step.
 
 ## Using Text Pages for Code
 
