@@ -83,11 +83,13 @@ If something changes in a detached submap and it needs to be copied back to a co
 
 Offset | Value | Bytes | Notes
 -------|-------|-------|------
-0 | submap horizontal tiles | 1 |
-1 | submap vertical tiles | 1 |
-2 | address of first tile | 2 | used to find denizens
-4 | main map horizontal tiles | 1 |
-5 | main map vertical tiles | 1 |
+0 | submap horizontal start | 1 |
+1 | submap vertical start | 1 |
+2 | submap horizontal tiles | 1 |
+3 | submap vertical tiles | 1 |
+4 | address of first tile | 2 | used to find denizens
+6 | main map horizontal tiles | 1 |
+7 | main map vertical tiles | 1 |
 
 The tricky thing here is the address of the first tile.  This is the address where that tile *would be* if the map were expanded.  This allows the denizen search to succeed even with a compressed map.
 

@@ -186,16 +186,16 @@ Denizen operations, the first argument selects the operation:
     - `expr3` gives the address of the denizen buffer
     - other arguments ignored
 * delete (op=255)
-    - `expr3` gives the offset of the tile where the denizen is located
+    - `expr3` gives the address of the map cell where the denizen is located
     - other arguments ignored
-    - ignored if there is no denizen at the offset
+    - ignored if there is no denizen in the map cell
 * insert (op=1)
     - `expr1` gives the index of the tile representing the new denizen (byte value)
     - `expr2` gives the auxiliary data (byte value)
-    - `expr3` gives the offset of the tile where the denizen is inserted
+    - `expr3` gives the address of the map cell where the denizen is inserted
     - results undefined if denizen count has already reached 64
 * find (op=2)
-    - `expr3` gives the offset of the tile where the denizen is located
+    - `expr3` gives the address of the map cell where the denizen is located
     - other arguments ignored
     - returns the offset into the denizen buffer, or 255 if the search fails
     - return value is pushed onto the auxiliary stack
