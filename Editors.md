@@ -1,6 +1,6 @@
 # Editor Programs
 
-The editor programs, `PAINT`, `REPAINT`, `MAP` and `TILE`, are designed to offer the user sufficient prompting.  Here are some notes to help where things may not be so obvious.
+The editor programs, `PAINT`, `REPAINT`, `CLEAN`, `MAP` and `TILE`, are designed to offer the user sufficient prompting.  Here are some notes to help where things may not be so obvious.
 
 ## General
 
@@ -36,3 +36,8 @@ The editor programs, `PAINT`, `REPAINT`, `MAP` and `TILE`, are designed to offer
 * Selecting a range of commands is required before using the move command.
 * When recoloring, you will be guided through each point in the command stream where the color is changed.  After selecting one such command, a new 16 bit dither pattern is selected.  The old color can be replaced with the new color either for this command, or for all commands.
 * Recoloring will only affect portions of the screen where a color mask was actually used, i.e., colors created by individual pixel manipulations are not directly affected.
+* The clip/keep commands allow you to dispose of picture elements that are inside or outside a rectangle. It must be understood that there is no per-pixel clipping, drawing elements that are both inside and outside the rectangle will be kept or thrown out based on cursor state.
+
+## Cleaner
+
+This is used to eliminate redundancy in a picture's command stream. Usage is straightforward, simply load the picture and then select the clean option. At native speed this can take a few minutes. The operation count is O(N^2), with the outer loop written in BASIC, and the inner one in assembly language. I have never encountered a case where it spoils a picture, but to be safe you may want to backup the "dirty" picture before overwriting it with the clean one.

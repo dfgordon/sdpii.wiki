@@ -8,7 +8,9 @@ This is an Apple II double high resolution graphics package.  The distribution f
 * `MAP` - program to build uncompressed maps
 * `PAINT` - program to create and encode artwork
 * `REPAINT` - program to modify artwork
-* `FONT1` - DHGR font used by programs
+* `CLEAN` - program to optimize artwork
+
+The game version of DHRLIB, and the associated header file, are intended for cross-development environments, and are kept alongside the disk image, rather than inside it.
 
 ## Quick Start
 
@@ -45,6 +47,15 @@ This should also work on other kinds of ProDOS volumes (e.g. MicroDrive).
 There is no main menu, you just run things from the FP prompt.
 
 * `-CONFIG` sets up default paths and tiles
-* `-PAINT` and `-REPAINT` work with pictures
+* `-PAINT`, `-REPAINT`, and `-CLEAN` work with pictures
 * `-TILE` creates tile sets (or fonts)
 * `-MAP` creates maps (create a tile set first)
+
+## Compatibility
+
+* Apple II - no
+* Apple II+ - no
+* Apple //e - must be later model with 65c02, or else enhancement kit is needed
+* Apple IIc - should work, but not tested on real hardware
+* Apple IIc+ - should work at 4 MHz, but not tested on real hardware
+* Apple IIgs - works at 2.8 MHz. No awareness of other IIgs-specific capabilities.
